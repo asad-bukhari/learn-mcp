@@ -298,6 +298,10 @@ def git_findings(step, n):
     return out
 
 def run_cmd(cmd, cwd, timeout=900):
+    if isinstance(cmd, list) and cmd:
+        # On Windows npm is npm.cmd, which CreateProcess only finds by its full path.
+        exe = shutil.which(cmd[0])
+        if exe: cmd = [exe, *cmd[1:]]
     try:
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, shell=isinstance(cmd, str))
         return r.returncode, (r.stdout + r.stderr)
@@ -619,10 +623,11 @@ def cmd_selftest(a):
         c, o = run("secrets", bad)
         case("secrets finds both planted secrets", o.count("looks like") >= 2)
         c, o = run("stepcheck", good, "--save", f"{good}/step-check.md")
-        t = open(os.path.join(root, good, "step-check.md")).read()
+        report_p = os.path.join(root, good, "step-check.md")
+        t = open(report_p, encoding="utf-8").read()
         case("a saved report carries a valid seal", sealed_ok(t) is True)
-        open(os.path.join(root, good, "step-check.md"), "w").write(t + "\n## Claude's review\n\nA lead.\n")
-        case("a review below the seal doesn't count as an edit", sealed_ok(open(os.path.join(root, good, "step-check.md")).read()) is True)
+        open(report_p, "w", encoding="utf-8").write(t + "\n## Claude's review\n\nA lead.\n")
+        case("a review below the seal doesn't count as an edit", sealed_ok(open(report_p, encoding="utf-8").read()) is True)
         case("an edit above the seal is caught", sealed_ok(t.replace("Exceptions", "Exception")) is False)
     finally:
         shutil.rmtree(root, ignore_errors=True)
