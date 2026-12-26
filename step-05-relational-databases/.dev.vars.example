@@ -1,0 +1,7 @@
+# Copy to .dev.vars and replace with a random secret of at least 32 characters:
+#   npx auth secret   (or openssl rand -base64 32)
+BETTER_AUTH_SECRET=replace-with-a-random-secret-of-at-least-32-characters
+
+# Neon connection string for local runs (for example from your `dev` branch).
+# Never commit .dev.vars or a real connection string.
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
